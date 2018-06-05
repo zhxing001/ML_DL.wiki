@@ -1,5 +1,5 @@
 # 参考
-1. [基于深度学习的布标检测技术演进](https://www.cnblogs.com/skyfsm/p/6806246.html)。
+1. [基于深度学习的目标检测技术演进](https://www.cnblogs.com/skyfsm/p/6806246.html)。
 2. 七月在线RCNN扩展课程。
 
 # 1. 从分类到检测。
