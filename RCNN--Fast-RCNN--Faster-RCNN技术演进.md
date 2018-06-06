@@ -115,17 +115,26 @@ Fast-RCNN就是借鉴了SPPnet的方法，对R-CNN进行了改进，主要的改
 ![](https://upload-images.jianshu.io/upload_images/5252065-018e2ad05902f38d.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 ####  4.Faster R-CNN
+
 如果说Fast R-CNN速度的瓶颈还有待提高的话，那么这个瓶颈就在SS(selective search)上，即使是只过一遍CNN减少了很多耗时，selective search获取候选框的过程还是非常耗时的，要达到实时性的要求非常困难。
 Faster-RCNN就从这里入手，解决了这个问题，解决的方法是就是把这个选框的任务也交给神经网络来做，这个神经网络叫做RPN(region proposal Network)。具体的做法是将RPN放在最后一个卷积层后面，将RPN直接训练得到候选区域：
+
 ![](https://upload-images.jianshu.io/upload_images/5252065-6423fa1739bba456.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
 关于RPN的简介可以看这里:[RPN](https://blog.csdn.net/hunterlew/article/details/71075925)
+
 ![RPN](https://upload-images.jianshu.io/upload_images/5252065-f6a49ba8db41450c.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
 虚线一下是RPN的结构，包括一个3*3的滑动窗口，然后两路1*1的卷积得到物体分类和框位置回归，滑动窗口的位置提供了物体的大体位置信息，回归提供了框更精确的位置信息。
+
 ![](https://upload-images.jianshu.io/upload_images/5252065-eec498137185d98e.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
 > 为什么选用3*3的卷积核，这应该是和感受野大小对应的，这个主要是和feature map的尺寸有关，经过前面的卷积层之后feature map和原图相比是有缩小的，这里只算一个比例，比如说原图大小是1024_1024，经过5层卷积之后变成16_16(每一层都有一个2_2pooling),3_3的感受野占比3/16，对应原图中为190的感受野，这样的大小比较合适了。
 
 RPN的另外一个机制是anchor，这是其核心。上面说到，需要确定每个华创中心对应的感受野中存在目标与否，然后目标大小和长宽比例上都是不一的，所以需要多个尺度的窗，anchor机制就是给出一个基准窗大小，按照倍数和长宽比例得到不同的窗，比如论文中基准窗的大小是16，给了(8,16,32)三种倍数，和(0.5,1,2)三种比例，这样可以得到几种尺度的anchor。
+
 ![](https://upload-images.jianshu.io/upload_images/5252065-adf11663446cce32.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
 对60_40的map进行滑窗时，以中心像素为基点构造9中anchor映射到原图1000_600的图像中，总共可以得到大约2万个anchor。
 
 RPN是单独训练的，最后再和整个网络放在一起进行联合训练，整个训练过程：
@@ -135,7 +144,9 @@ RPN是单独训练的，最后再和整个网络放在一起进行联合训练�
 3） 再次训练RPN，此时固定网络公共部分的参数，只更新RPN独有部分的参数；
 4） 那RPN的结果再次微调Fast-RCNN网络，固定网络公共部分的参数，只更新Fast-RCNN独有部分的参数。
 至此，网络训练结束，网络集检测-识别于一体，测试阶段流程图如下：
+
 ![](http://upload-images.jianshu.io/upload_images/5252065-40c505aaca755731?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
 有一些实现细节，比如RPN网络得到的大约2万个anchor不是都直接给Fast-RCNN，因为有很多重叠的框。文章通过非极大值抑制的方法，设定IoU为0.7的阈值，即仅保留覆盖率不超过0.7的局部最大分数的box（粗筛）。最后留下大约2000个anchor，然后再取前N个box（比如300个）给Fast-RCNN。Fast-RCNN将输出300个判定类别及其box，对类别分数采用阈值为0.3的非极大值抑制（精筛），并仅取分数大于某个分数的目标结果（比如，只取分数60分以上的结果）。【这一大段都是来自于[3]】
 
 下面的这个比较来自于参考1：
@@ -160,6 +171,7 @@ Faster RCNN
 　　4.	对于属于某一特征的候选框，用回归器进一步调整其位置
 
 最后上一张速度和准确度的对比：
+
 ![](https://upload-images.jianshu.io/upload_images/5252065-3b3dabecee0568fd.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 location+classification这个框架基本上这一套算法就搭建得比较完整了，这都是由RBG大神几乎以一己之力做完的，出了仰望还能干吗呢？肯定还有好多细节论文没看是看不到的，我只是作为了解，所以就这样了。
