@@ -1,6 +1,7 @@
 # 参考
 1. [基于深度学习的目标检测技术演进](https://www.cnblogs.com/skyfsm/p/6806246.html)。
 2. 七月在线RCNN扩展课程。
+3. [Faster-RCNN算法精读](https://blog.csdn.net/hunterlew/article/details/71075925)
 
 # 1. 从分类到检测。
 分类已经学习过了四大网络(AlexNet,VGG,InceptionNer,ResNet)，对于一个分类问题，数据量足够的话，根据分类复杂性搭建不同深度的卷积神经网络就基本可以解决这个问题了。具体的工业实现的话肯定会有这样或者那样的问题，就需要具体问题具体分析了。
